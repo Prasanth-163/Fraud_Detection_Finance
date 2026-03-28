@@ -1,0 +1,14 @@
+{
+  "customer_id": "36ecd4ff-a224-45e0-9fa0-2dc9777dd1cb",
+  "device_id": "4cb4b077-65c9-4b6d-8e4a-7fe414bb06d8",
+  "receiver_id": "02d6b15d-b3a1-4d66-8042-b00fa6127882",
+  "amount": 500.0,
+  "transaction_type": "UPI_PAYMENT",
+  "merchant_name": "Kirana Store",
+  "merchant_category": "Grocery",
+  "channel": "MOBILE_APP",
+  "transaction_notes": "Milk and bread",
+  "latitude": 19.076,
+  "longitude": 72.877,
+  "timestamp": "2026-03-25T10:00:00"
+}

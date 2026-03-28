@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+/* Root styles for standardizing layout */
+#root {
+  width: 100%;
+}
+
+.auth-container {
+  @apply max-w-md mx-auto mt-20 p-8 bg-gray-900 border border-gray-800 rounded-xl shadow-2xl;
+}
+
+.form-group {
+  @apply mb-4;
+}
+
+.form-group label {
+  @apply block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2;
+}
+
+.form-group input {
+  @apply w-full p-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-blue-500 outline-none transition-all;
+}
+
+button[type="submit"] {
+  @apply w-full py-3 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 transition-colors disabled:bg-gray-700;
+}
+
+.error-message {
+  @apply p-3 bg-red-900/30 border border-red-500 text-red-400 text-sm rounded-lg mb-4;
+}
