@@ -37,9 +37,14 @@ class Router:
             flags.append("new_receiver")
             agents_to_trigger.extend(["scam_agent", "graph_agent"])
 
+        # Cold Start: If user has NO history or is very new, increase scrutiny
+        if not customer.get('avg_txn_amount') or customer.get('account_age_days', 0) < 1:
+            flags.append("new_account_scrutiny")
+            agents_to_trigger.extend(["behavior_agent", "scam_agent", "graph_agent"])
+
         # Notes based triggers
         notes = (transaction.get('transaction_notes') or "").lower()
-        if any(word in notes for word in ["urgent", "quickly", "now", "help", "verify"]):
+        if any(word in notes for word in ["urgent", "quickly", "now", "help", "verify", "prize", "won", "offer"]):
             flags.append("scam_pattern")
             agents_to_trigger.append("scam_agent")
 

@@ -12,6 +12,8 @@ class User(Base):
     id = Column(String, primary_key=True, default=generate_uuid)
     username = Column(String, unique=True, index=True)
     hashed_password = Column(String)
+    role = Column(String, default="user") # 'admin' or 'user'
+    customer_id = Column(String, ForeignKey("customers.id"), nullable=True)
     is_active = Column(Boolean, default=True)
 
 class Customer(Base):

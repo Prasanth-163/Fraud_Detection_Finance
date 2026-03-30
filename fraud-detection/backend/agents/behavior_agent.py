@@ -20,6 +20,11 @@ class BehaviorAgent(BaseAgent):
         score = 0
         reasons = []
 
+        # Cold Start: New account scrutiny
+        if not avg or customer.get('account_age_days', 0) < 1:
+            score += 45
+            reasons.append("New account cold-start scrutiny:establishing behavioral baseline")
+
         # Z-score Analysis
         if std_dev > 0:
             z = abs(amount - avg) / std_dev

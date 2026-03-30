@@ -114,6 +114,28 @@ def seed_data():
         )
         db.add(r)
 
+    # 5. Seed Users
+    # Admin User
+    admin_user = User(
+        id=str(uuid.uuid4()),
+        username="admin",
+        hashed_password=auth.get_password_hash("admin123"),
+        role="admin"
+    )
+    db.add(admin_user)
+
+    # Customer User (linked to Aarav Sharma)
+    if customers:
+        aarav = customers[0]
+        customer_user = User(
+            id=str(uuid.uuid4()),
+            username="aarav",
+            hashed_password=auth.get_password_hash("aarav123"),
+            role="user",
+            customer_id=aarav.id
+        )
+        db.add(customer_user)
+
     db.commit()
     print("Seeding completed successfully!")
     db.close()
