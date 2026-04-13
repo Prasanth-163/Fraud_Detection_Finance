@@ -15,35 +15,23 @@ class ScamAgent(BaseAgent):
 
     async def analyze(self, transaction: Dict[str, Any], context: Dict[str, Any]) -> Dict[str, Any]:
         """
-        Calls Gemini API via HTTPX
-        Analyze for social engineering, urgency language, scam patterns
+        Analyzes for social engineering. 
+        If no notes/merchant info provided, returns 0 score (Neutral).
         """
-        if not self.api_key:
-            # Fallback logic if API key is missing
-            notes = (transaction.get('transaction_notes') or '').lower()
-            score = 0
-            reasons = []
-            
-            scam_keywords = {
-                "urgent": 30, "immediately": 30, "lottery": 80, "winner": 70, 
-                "tech support": 90, "microsoft": 50, "police": 60, "cbi": 80,
-                "kyc update": 70, "blocked": 40, "reward": 50, "prize": 70
-            }
-            
-            for word, s in scam_keywords.items():
-                if word in notes:
-                    score += s
-                    reasons.append(f"Scam keyword detected: '{word}'")
-            
-            if not reasons:
-                score = 10
-                reasons = ["No obvious scam patterns in notes"]
-                
+        notes = (transaction.get('transaction_notes') or '').strip()
+        merchant = (transaction.get('merchant_name') or '').strip()
+        
+        # If no descriptive fields are provided, this agent should not flag anything
+        if not notes and (not merchant or merchant == "P2P Transfer"):
             return {
-                "score": min(score, 100), 
-                "reasons": reasons, 
+                "score": 0,
+                "reasons": ["No descriptive patterns to analyze."],
                 "agent": self.name
             }
+
+        if not self.api_key:
+            # Fallback logic if API key is missing
+            notes_lower = notes.lower()
 
         notes = transaction.get('transaction_notes', '')
         merchant = transaction.get('merchant_name', '')

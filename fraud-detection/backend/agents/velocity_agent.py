@@ -7,41 +7,50 @@ class VelocityAgent(BaseAgent):
 
     async def analyze(self, transaction: Dict[str, Any], context: Dict[str, Any]) -> Dict[str, Any]:
         """
-        Reads velocity stats and assigns scores:
-        - Score 0 if txns < 3/hr
-        - Score 40 if txns 3-5/hr
-        - Score 70 if txns 5-10/hr  
-        - Score 90 if txns > 10/hr
-        Also checks amount totals.
+        Velocity Analysis:
+        - Checks real-time counts/amounts against historical patterns.
+        - Provides trust signals for normal behavior.
         """
         velocity = context.get('velocity', {})
         v_1hr_count = velocity.get('window_1hr_count', 0)
         v_1hr_amount = velocity.get('window_1hr_amount', 0)
-        v_24hr_count = velocity.get('window_24hr_count', 0)
-        v_24hr_amount = velocity.get('window_24hr_amount', 0)
-
+        
         score = 0
         reasons = []
 
-        if v_1hr_count > 10:
-            score = 90
-            reasons.append(f"Extreme high velocity: {v_1hr_count} txns/hr")
+        # 1. Frequency Analysis (Relaxed for human behavior)
+        if v_1hr_count >= 12:
+            score += 95
+            reasons.append(f"Critical velocity: {v_1hr_count} txns/hr (Bot/Script Pattern)")
+        elif v_1hr_count >= 8:
+            score += 65
+            reasons.append(f"High velocity: {v_1hr_count} transactions/hr")
         elif v_1hr_count >= 5:
-            score = 70
-            reasons.append(f"High velocity: {v_1hr_count} txns/hr")
-        elif v_1hr_count >= 3:
-            score = 40
-            reasons.append(f"Elevated velocity: {v_1hr_count} txns/hr")
-        
-        # Additional check on amount
+            score += 35
+            reasons.append(f"Elevated velocity: {v_1hr_count} transactions/hr")
+        elif v_1hr_count <= 2:
+            # Trust Signal: Normal human frequency
+            score -= 15
+
+        # 2. Volume Analysis (With Baseline Protection)
         customer = context.get('customer', {})
-        avg_monthly = customer.get('avg_monthly_spend', 0)
-        if avg_monthly > 0 and v_1hr_amount > (avg_monthly / 10):
-            score = max(score, 60)
-            reasons.append("High amount spent in 1-hour window")
+        # Use a baseline of ₹10,000 if the user is new/has no history
+        avg_monthly = max(customer.get('avg_monthly_spend', 0), 10000) 
+        
+        # Only flag as a spike if it exceeds 30% of monthly average in ONE hour
+        if v_1hr_amount > (avg_monthly * 0.3):
+            score += 50
+            reasons.append(f"Significant spending spike: ₹{v_1hr_amount} in 1 hour")
+        elif v_1hr_amount < (avg_monthly * 0.1):
+            # Trust Signal: Spending is very low compared to capacity
+            score -= 10
+
+        final_score = max(0, score)
+        if final_score < 10:
+            reasons = ["Velocity patterns are within your normal trusted limits."]
 
         return {
-            "score": min(score, 100),
+            "score": min(final_score, 100),
             "reasons": reasons,
             "agent": self.name
         }

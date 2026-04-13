@@ -11,7 +11,7 @@ class Router:
         velocity = context.get('velocity', {})
         
         flags = []
-        agents_to_trigger = ["transaction_agent"] # Always run basic agent
+        agents_to_trigger = ["transaction_agent", "behavior_agent"] # Always run basic and behavior agents
 
         # Logic for "unusual_amount"
         avg_amt = customer.get('avg_txn_amount', 0)

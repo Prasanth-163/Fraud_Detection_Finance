@@ -22,8 +22,14 @@ const Login: React.FC = () => {
 
     try {
       const response = await api.post('/token', formData);
-      login(response.data.access_token, username);
-      navigate('/');
+      const { access_token, role, customer_id } = response.data;
+      login(access_token, username, role, customer_id);
+      
+      if (role === 'admin') {
+        navigate('/analyst');
+      } else {
+        navigate('/');
+      }
     } catch (err: any) {
       setError(err.response?.data?.detail || 'Invalid username or password');
     } finally {

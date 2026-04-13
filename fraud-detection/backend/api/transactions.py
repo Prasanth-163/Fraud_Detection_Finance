@@ -78,13 +78,17 @@ async def process_transaction(txn: TransactionCreate, db: Session = Depends(get_
     txn_dict = txn.dict()
     triggered_agent_names, flags = router.route(txn_dict, context)
 
-    # 3. Execution
-    agent_results = []
+    # 3. Execution (Parallel)
+    import asyncio
+    tasks = []
+    agent_names_list = []
     for name in triggered_agent_names:
         agent = agents_map.get(name)
         if agent:
-            result = await agent.analyze(txn_dict, context)
-            agent_results.append(result)
+            tasks.append(agent.analyze(txn_dict, context))
+            agent_names_list.append(name)
+    
+    agent_results = await asyncio.gather(*tasks) if tasks else []
 
     # 4. Fusion
     weights = {name: 1.0 for name in triggered_agent_names}

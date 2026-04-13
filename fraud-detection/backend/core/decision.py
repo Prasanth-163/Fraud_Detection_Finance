@@ -4,16 +4,17 @@ class Decision:
     @staticmethod
     def decide(fusion_score: float) -> str:
         """
-        - fusion_score 0-30 → ALLOW
-        - fusion_score 30-60 → OTP
-        - fusion_score 60-80 → FLAG
-        - fusion_score 80+ → BLOCK
+        Decision Matrix (Sharpened):
+        - 0-35   → ALLOW
+        - 35-65  → OTP
+        - 65-85  → FLAG
+        - 85-100 → BLOCK
         """
-        if fusion_score < 30:
+        if fusion_score < 35:
             return "ALLOW"
-        elif fusion_score < 60:
+        elif fusion_score < 65:
             return "OTP"
-        elif fusion_score < 80:
+        elif fusion_score < 85:
             return "FLAG"
         else:
             return "BLOCK"
